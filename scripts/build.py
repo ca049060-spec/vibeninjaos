@@ -61,7 +61,7 @@ HEAD = """
   """
 
 FOOTER = ('<footer class="site-footer"><div class="container footer-inner">'
-          '<p>VibeNinjaOS (vibeninjaos.app): working tools, built with AI.</p>'
+          '<p>VibeNinjaOS (vibeninjaos.app)</p>'
           '<nav aria-label="Footer"><a href="/tools/">All tools</a>'
           '<a href="/how-it-works.html">How it works</a>'
           '<a href="/list-your-tool.html">List your tool</a>'
@@ -82,7 +82,6 @@ def header(current: str) -> str:
         '  <header class="site-header"><div class="container nav-row">'
         f'<a href="/" class="brand">{MARK}<span class="brand-text">VibeNinja<span class="brand-os">OS</span></span></a>'
         f'<nav class="nav-desktop" aria-label="Main"><ul class="nav-list">{links}</ul></nav>'
-        '<p class="preview-tag">Early preview<span class="sr-only">. Some tools are live and some are still being built. Each tool says which.</span></p>'
         '<details class="nav-details"><summary class="nav-toggle">'
         '<span class="nav-open-label">Menu</span><span class="nav-close-label">Close</span></summary>'
         f'<nav aria-label="Main"><ul class="nav-list">{links}</ul></nav>'
@@ -111,14 +110,19 @@ def badge(t: dict) -> str:
 
 
 def job_card(t: dict) -> str:
-    """Home-page job card. The visitor's job comes before the tool name."""
+    """Home-page job card. The visitor's job comes before the tool name; a screenshot shows when the card has one."""
     url = f"/tools/{t['slug']}/"
     job = str(t.get("job") or "").strip() or t["tagline"]
-    return (f'<article class="card tool-card">{badge(t)}'
+    shot = shot_html(t)
+    cls = "card today-card has-shot" if shot else "card today-card"
+    return (f'<article class="{cls}"><div class="today-copy">{badge(t)}'
             f'<h3><a href="{url}">{E(job)}</a></h3>'
-            f'<p>{E(t["name"])}. {E(t["tagline"])}</p>'
-            f'<p class="tool-meta">{E(STATUS[t["status"]][1])}</p>'
-            f'<a href="{url}" class="btn btn-secondary">Open</a></article>')
+            f'<p class="today-tag">{E(t["name"])}. {E(t["tagline"])}</p>'
+            f'<p class="tool-meta">{E("Who it's for")}: {E(t["audience"])}</p>'
+            f'<p class="status-help">{STATUS[t["status"]][1]}</p>'
+            f'<div class="today-actions"><a href="{E(t["try_url"])}" class="btn btn-primary">{E(t["try_label"])}</a>'
+            f'<a href="{url}" class="text-link">More about {E(t["name"])}</a></div>'
+            f'</div>{shot}</article>')
 
 
 def card_html(t: dict, level: str = "h3") -> str:
@@ -128,6 +132,25 @@ def card_html(t: dict, level: str = "h3") -> str:
             f'<p>{E(t["tagline"])}</p>'
             f'<p class="tool-meta">{E(t["category"])}</p>'
             f'<a href="{url}" class="btn btn-secondary">Open</a></article>')
+
+
+def shot_html(t: dict) -> str:
+    """The tool's screenshot, from the optional "screenshot" field of its card."""
+    s = t.get("screenshot")
+    if not s:
+        return ""
+    return (f'<figure class="shot"><img src="{E(s["src"])}" width="{int(s["width"])}" '
+            f'height="{int(s["height"])}" alt="{E(s["alt"])}">'
+            f'<figcaption>{E(s["caption"])}</figcaption></figure>')
+
+
+def workbench_line(tools: list[dict]) -> str:
+    """The home page names the workbench tools and no more: their pages say what they will do."""
+    links = [f'<a href="/tools/{t["slug"]}/">{E(t["name"])}</a>' for t in tools]
+    if not links:
+        return '<p class="muted">Nothing is on the workbench right now.</p>'
+    names = links[0] if len(links) == 1 else ", ".join(links[:-1]) + " and " + links[-1]
+    return f'<p class="workbench-line">{names}.</p>'
 
 
 def workbench_list(tools: list[dict]) -> str:
@@ -171,15 +194,32 @@ def tool_page(t: dict) -> str:
     facts = "".join(f"<div><dt>{E(k)}</dt><dd>{E(v)}</dd></div>" for k, v in rows)
     origin = f'<p class="note">{E(t["origin"])}</p>' if t.get("origin") else ""
     primary = "btn-primary" if t["status"] != "workbench" else "btn-secondary"
-    body = f"""    <section class="page-intro tool-intro">
+    intro = f"""<section class="page-intro tool-intro">
       <p class="eyebrow"><a href="/tools/">Tools</a> / {E(t["category"])}</p>
       {badge(t)}
       <h1>{E(t["name"])}</h1>
       <p class="lead">{E(t["tagline"])}</p>
       <p class="status-help">{STATUS[t["status"]][1]}</p>
       <div class="cta-group"><a href="{E(t["try_url"])}" class="btn {primary}">{E(t["try_label"])}</a></div>
+    </section>"""
+    shot = shot_html(t)
+    if shot:
+        intro = f'<div class="tool-hero">\n    {intro}\n    {shot}\n    </div>'
+    steps = ""
+    if t.get("steps"):
+        items = "".join(
+            f'<li><span class="step-num">{i}</span><h3>{E(s["title"])}</h3><p>{E(s["text"])}</p></li>'
+            for i, s in enumerate(t["steps"], 1))
+        words = {2: "Two", 3: "Three", 4: "Four", 5: "Five"}
+        heading = f"{words[len(t['steps'])]} steps." if len(t["steps"]) in words else "The steps."
+        steps = f"""
+    <section class="card-section" aria-labelledby="steps-title">
+      <h2 id="steps-title">{heading}</h2>
+      <ol class="steps">{items}</ol>
     </section>
-
+"""
+    body = f"""    {intro}
+{steps}
     <section class="card-section">
       <div class="grid-2">
         <div class="card card-before"><h2>Before</h2><p>{E(t["before"])}</p></div>
@@ -260,10 +300,10 @@ def build() -> dict[Path, str]:
             # The job row is live tools. By-request work, such as the Local Market Report, stays in the advisory section.
             ready = [t for t in tools if t["status"] == "live"]
             bench = [t for t in tools if t["status"] == "workbench"]
-            jobs = (f'<div class="tool-grid">{"".join(job_card(t) for t in ready)}</div>'
+            jobs = (f'<div class="today-list">{"".join(job_card(t) for t in ready)}</div>'
                     if ready else '<p class="muted">Jobs will show here when a tool works today.</p>')
             text = replace_block(text, "jobs", jobs)
-            text = replace_block(text, "workbench", workbench_list(bench))
+            text = replace_block(text, "workbench", workbench_line(bench))
         out[path] = text
 
     urls = ["/", "/tools/", "/how-it-works.html", "/list-your-tool.html", "/contact.html"]
