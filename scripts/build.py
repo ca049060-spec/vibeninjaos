@@ -5,7 +5,7 @@ This script reads every card and writes:
 
   tools/<slug>/index.html   the tool's own page
   tools/index.html          the catalog of all tools
-  index.html                the works-today and workbench blocks on the home page
+  index.html                the pick-your-job and workbench blocks on the home page
   every page                the shared head links, header and footer
   sitemap.xml               every public page
 
@@ -109,6 +109,22 @@ def badge(t: dict) -> str:
     return f'<span class="status status-{t["status"]}">{label}</span>'
 
 
+def job_card(t: dict) -> str:
+    """Home-page job card. The visitor's job comes before the tool name; a screenshot shows when the card has one."""
+    url = f"/tools/{t['slug']}/"
+    job = str(t.get("job") or "").strip() or t["tagline"]
+    shot = shot_html(t)
+    cls = "card today-card has-shot" if shot else "card today-card"
+    return (f'<article class="{cls}"><div class="today-copy">{badge(t)}'
+            f'<h3><a href="{url}">{E(job)}</a></h3>'
+            f'<p class="today-tag">{E(t["name"])}. {E(t["tagline"])}</p>'
+            f'<p class="tool-meta">{E("Who it's for")}: {E(t["audience"])}</p>'
+            f'<p class="status-help">{STATUS[t["status"]][1]}</p>'
+            f'<div class="today-actions"><a href="{E(t["try_url"])}" class="btn btn-primary">{E(t["try_label"])}</a>'
+            f'<a href="{url}" class="text-link">More about {E(t["name"])}</a></div>'
+            f'</div>{shot}</article>')
+
+
 def card_html(t: dict, level: str = "h3") -> str:
     url = f"/tools/{t['slug']}/"
     return (f'<article class="card tool-card">{badge(t)}'
@@ -126,22 +142,6 @@ def shot_html(t: dict) -> str:
     return (f'<figure class="shot"><img src="{E(s["src"])}" width="{int(s["width"])}" '
             f'height="{int(s["height"])}" alt="{E(s["alt"])}">'
             f'<figcaption>{E(s["caption"])}</figcaption></figure>')
-
-
-def today_card(t: dict) -> str:
-    """A home-page card for a tool that works today: live or by request."""
-    url = f"/tools/{t['slug']}/"
-    for_label = E("Who it's for")
-    shot = shot_html(t)
-    cls = "card today-card has-shot" if shot else "card today-card"
-    return (f'<article class="{cls}"><div class="today-copy">{badge(t)}'
-            f'<h3><a href="{url}">{E(t["name"])}</a></h3>'
-            f'<p class="today-tag">{E(t["tagline"])}</p>'
-            f'<p class="tool-meta">{for_label}: {E(t["audience"])}</p>'
-            f'<p class="status-help">{STATUS[t["status"]][1]}</p>'
-            f'<div class="today-actions"><a href="{E(t["try_url"])}" class="btn btn-primary">{E(t["try_label"])}</a>'
-            f'<a href="{url}" class="text-link">More about {E(t["name"])}</a></div>'
-            f'</div>{shot}</article>')
 
 
 def workbench_line(tools: list[dict]) -> str:
@@ -297,13 +297,12 @@ def build() -> dict[Path, str]:
         text = replace_block(text, "header", header(current))
         text = replace_block(text, "footer", FOOTER)
         if name == "index.html":
-            # The home page is the front door for every tool. A tool appears under "works today"
-            # only when its card says live or by-request; workbench tools are named, never offered.
-            ready = [t for t in tools if t["status"] != "workbench"]
+            # The job row is live tools. By-request work, such as the Local Market Report, stays in the advisory section.
+            ready = [t for t in tools if t["status"] == "live"]
             bench = [t for t in tools if t["status"] == "workbench"]
-            today = (f'<div class="today-list">{"".join(today_card(t) for t in ready)}</div>'
-                     if ready else '<p class="muted">Nothing works today yet.</p>')
-            text = replace_block(text, "today", today)
+            jobs = (f'<div class="today-list">{"".join(job_card(t) for t in ready)}</div>'
+                    if ready else '<p class="muted">Jobs will show here when a tool works today.</p>')
+            text = replace_block(text, "jobs", jobs)
             text = replace_block(text, "workbench", workbench_line(bench))
         out[path] = text
 
