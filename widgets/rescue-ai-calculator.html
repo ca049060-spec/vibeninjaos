@@ -1,0 +1,123 @@
+<!-- RESCUE AI: INTERACTIVE MISSING RECEIPT & CRA AUDIT SAVINGS CALCULATOR -->
+<section id="rescue-ai-calculator" style="background:#09110e; color:#f0fdf4; padding:3.5rem 1.5rem; border-bottom:1px solid #14532d; font-family:system-ui,-apple-system,sans-serif;">
+  <div style="max-width:960px; margin:0 auto; background:#11221c; border:1px solid #166534; border-radius:14px; padding:2.25rem;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:1rem;">
+      <span style="background:#064e3b; color:#4ade80; font-size:0.75rem; font-weight:700; padding:0.3rem 0.75rem; border-radius:999px; letter-spacing:0.06em;">
+        EXAMPLE SIMULATION CALCULATOR • 1/10TH TRADITIONAL AUDIT DEFENSE COST
+      </span>
+      <button type="button" onclick="playRescueSpot()" style="background:transparent; color:#86efac; border:1px solid #22c55e; padding:0.4rem 0.9rem; border-radius:8px; font-size:0.82rem; font-weight:600; cursor:pointer;">
+        🔊 Listen to 45s Rescue AI Audio Overview
+      </button>
+    </div>
+
+    <h3 style="font-size:1.75rem; color:#ffffff; margin:0 0 0.5rem 0;">
+      Missing Receipt & Audit Exposure Calculator (Example Estimate)
+    </h3>
+    <p style="color:#bbf7d0; font-size:0.95rem; margin:0 0 1.75rem 0; line-height:1.5;">
+      Select your profile and how many years of receipts or statements are missing or unindexed to compare traditional accounting fire-drill costs against <strong>Rescue AI</strong>. <em>(All figures below are illustrative examples.)</em>
+    </p>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:1.5rem; margin-bottom:1.75rem;">
+      <div>
+        <label for="rescue-mode" style="display:block; font-size:0.88rem; font-weight:600; color:#86efac; margin-bottom:0.4rem;">
+          1. Select Your Rescue Track:
+        </label>
+        <select id="rescue-mode" onchange="updateRescueCalc()" style="width:100%; background:#0b1512; color:#ffffff; border:1px solid #15803d; padding:0.7rem; border-radius:8px; font-size:0.95rem;">
+          <option value="b2c">Personal / Sole Proprietor (B2C Downloadable Crawler)</option>
+          <option value="b2b">Small / Rural Business or Nonprofit (B2B Turnaround)</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="rescue-years" style="display:block; font-size:0.88rem; font-weight:600; color:#86efac; margin-bottom:0.4rem;">
+          2. Years of Missing or Unsorted Receipts: <span id="years-label" style="color:#4ade80; font-weight:800;">3 Years</span>
+        </label>
+        <input type="range" id="rescue-years" min="1" max="7" value="3" oninput="updateRescueCalc()" style="width:100%; accent-color:#22c55e; cursor:pointer; margin-top:0.5rem;">
+        <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:#86efac; margin-top:0.25rem;">
+          <span>1 Year</span><span>3 Years (First-3-Yr SMB)</span><span>7 Years (Full CRA Window)</span>
+        </div>
+      </div>
+
+      <div>
+        <label for="rescue-spend" style="display:block; font-size:0.88rem; font-weight:600; color:#86efac; margin-bottom:0.4rem;">
+          3. Unverified Deductible Expenses / Yr: <span id="spend-label" style="color:#4ade80; font-weight:800;">$18,000/yr</span>
+        </label>
+        <input type="range" id="rescue-spend" min="5000" max="120000" step="5000" value="18000" oninput="updateRescueCalc()" style="width:100%; accent-color:#22c55e; cursor:pointer; margin-top:0.5rem;">
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:1rem; background:#0b1512; border:1px solid #14532d; border-radius:10px; padding:1.25rem; margin-bottom:1.5rem;">
+      <div>
+        <div style="font-size:0.78rem; color:#86efac; text-transform:uppercase;">Est. Disallowed Tax + Penalty Risk (Example)</div>
+        <div id="out-risk" style="font-size:1.6rem; font-weight:800; color:#f87171; margin-top:0.25rem;">$18,900</div>
+      </div>
+      <div>
+        <div style="font-size:0.78rem; color:#86efac; text-transform:uppercase;">Traditional Firm Reconstruction (Example)</div>
+        <div id="out-trad" style="font-size:1.6rem; font-weight:800; color:#fbbf24; margin-top:0.25rem;">$4,500</div>
+      </div>
+      <div>
+        <div style="font-size:0.78rem; color:#86efac; text-transform:uppercase;">Your Rescue AI Price</div>
+        <div id="out-price" style="font-size:1.6rem; font-weight:800; color:#4ade80; margin-top:0.25rem;">$500</div>
+        <div id="out-tier-note" style="font-size:0.78rem; color:#bbf7d0;">7-Year Personal Extrapolator App</div>
+      </div>
+      <div>
+        <div style="font-size:0.78rem; color:#86efac; text-transform:uppercase;">Estimated Net Savings (Example)</div>
+        <div id="out-save" style="font-size:1.6rem; font-weight:800; color:#38bdf8; margin-top:0.25rem;">$22,900</div>
+      </div>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+      <p id="out-recommendation" style="font-size:0.9rem; color:#d1fae5; margin:0;">
+        <strong>Recommended Tier:</strong> Download the local <strong>Rescue AI Personal Crawler ($500)</strong> to cross-match bank & credit card statements across all 3 years.
+      </p>
+      <a href="/contact.html" style="background:#22c55e; color:#052e16; font-weight:800; text-decoration:none; padding:0.75rem 1.4rem; border-radius:8px; font-size:0.92rem;">
+        Start My Audit Rescue →
+      </a>
+    </div>
+  </div>
+
+  <script>
+    function updateRescueCalc() {
+      var mode = document.getElementById('rescue-mode').value;
+      var years = parseInt(document.getElementById('rescue-years').value, 10);
+      var spend = parseInt(document.getElementById('rescue-spend').value, 10);
+
+      document.getElementById('years-label').textContent = years + (years === 1 ? ' Year' : ' Years');
+      document.getElementById('spend-label').textContent = '$' + spend.toLocaleString() + '/yr';
+
+      // Example simulation math: ~35% combined tax/HST disallowance + interest exposure
+      var exposure = Math.round(years * spend * 0.35);
+      var tradCost = mode === 'b2c' ? (years * 1500) : (years * 3200);
+      var rescuePrice = 250;
+      var tierNote = '';
+      var recText = '';
+
+      if (mode === 'b2c') {
+        rescuePrice = years === 1 ? 250 : 500;
+        tierNote = years === 1 ? 'Single-Year Personal Rescue App' : 'Full 7-Year Personal Deep Extrapolator';
+        recText = '<strong>Recommended Tier:</strong> Download the local <strong>Rescue AI Personal Crawler ($' + rescuePrice + ')</strong> to crawl your folders and extrapolate missing receipts from bank & credit card lines.';
+      } else {
+        rescuePrice = years === 1 ? 950 : (years <= 3 ? 1850 : 2500);
+        tierNote = 'B2B Audit Rescue Setup (+ $350/mo Governance or $49 Kit)';
+        recText = '<strong>Recommended Tier:</strong> Book the <strong>B2B Commercial Audit Rescue ($' + rescuePrice.toLocaleString() + ' setup)</strong> to clear your backlog in days and install our weekly Governance Calendar.';
+      }
+
+      var totalSavings = (exposure + tradCost) - rescuePrice;
+
+      document.getElementById('out-risk').textContent = '$' + exposure.toLocaleString();
+      document.getElementById('out-trad').textContent = '$' + tradCost.toLocaleString();
+      document.getElementById('out-price').textContent = '$' + rescuePrice.toLocaleString();
+      document.getElementById('out-tier-note').textContent = tierNote;
+      document.getElementById('out-save').textContent = '$' + totalSavings.toLocaleString();
+      document.getElementById('out-recommendation').innerHTML = recText;
+    }
+
+    function playRescueSpot() {
+      var audio = new Audio('/assets/audio/audit_rescue_spot_v1.mp3');
+      audio.play().catch(function() {
+        alert("🎙️ Mozart (ElevenLabs Audio Preview): 'Losing seven years of receipts doesn't mean you have to lose thousands of dollars in an audit. At VibeNinjaOS, Rescue AI reconstructs your paper trail from bank and credit card statements at a tenth of the traditional cost.'");
+      });
+    }
+    updateRescueCalc();
+  </script>
+</section>
